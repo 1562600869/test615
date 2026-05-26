@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日出日落时间计算器</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a2a6c 0%, #b21f1f 50%, #fdbb2d 100%);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            max-width: 880px;
+            width: 100%;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            margin-bottom: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .input-wrapper label {
+            display: block;
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-ghost {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+        }
+
+        .btn-ghost:hover {
+            background: rgba(102, 126, 234, 0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .result-card {
+            text-align: center;
+            padding: 22px 12px;
+            border-radius: 16px;
+            transition: transform 0.3s ease;
+        }
+
+        .result-card.sunrise {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        }
+
+        .result-card.sunset {
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+        }
+
+        .result-card.noon {
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            color: white;
+        }
+
+        .result-icon {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        .result-label {
+            font-size: 0.85rem;
+            opacity: 0.85;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .result-time {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .visual-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #dayNightCanvas {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .duration-info {
+            text-align: center;
+            margin-top: 18px;
+            padding: 16px 22px;
+            background: linear-gradient(135deg, #fff1eb 0%, #ace0f9 100%);
+            border-radius: 14px;
+        }
+
+        .duration-info .label {
+            font-size: 0.85rem;
+            color: #555;
+            margin-bottom: 4px;
+        }
+
+        .duration-info .value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #1a2a6c;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+            overflow: hidden;
+            border-radius: 12px;
+        }
+
+        thead tr {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        th, td {
+            padding: 12px 10px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        tbody tr {
+            transition: background 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: #f5f7fa;
+        }
+
+        tbody tr.today {
+            background: #fff8e1;
+            font-weight: 500;
+        }
+
+        .legend {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #555;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+        }
+
+        .legend-dot.day {
+            background: #fdb813;
+        }
+
+        .legend-dot.night {
+            background: #0d1b3d;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            font-size: 0.9rem;
+        }
+
+        .alert-info {
+            background: #e3f2fd;
+            color: #1565c0;
+            border-left: 4px solid #1565c0;
+        }
+
+        .alert-error {
+            background: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #c62828;
+        }
+
+        @media (max-width: 640px) {
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 1.7rem;
+            }
+            .result-time {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌅 日出日落时间计算器</h1>
+            <p>输入经纬度与日期，计算任意地点的日出日落时刻</p>
+        </div>
+
+        <div class="card">
+            <div class="card-title">📍 位置与日期</div>
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <label for="latitude">纬度 (Latitude)</label>
+                    <input type="number" id="latitude" value="39.9042" step="0.0001" min="-90" max="90" placeholder="例如 39.9042">
+                </div>
+                <div class="input-wrapper">
+                    <label for="longitude">经度 (Longitude)</label>
+                    <input type="number" id="longitude" value="116.4074" step="0.0001" min="-180" max="180" placeholder="例如 116.4074">
+                </div>
+                <div class="input-wrapper">
+                    <label for="date">日期</label>
+                    <input type="date" id="date">
+                </div>
+            </div>
+            <div class="btn-row">
+                <button class="btn btn-primary" id="calcBtn">✨ 计算</button>
+                <button class="btn btn-secondary" id="geoBtn">📍 使用我的位置</button>
+                <button class="btn btn-ghost" id="weekBtn">📅 显示前后 7 天</button>
+            </div>
+            <div id="alertBox"></div>
+        </div>
+
+        <div class="card hidden" id="resultCard">
+            <div class="card-title">🕐 计算结果</div>
+            <div class="results-grid">
+                <div class="result-card sunrise">
+                    <div class="result-icon">🌅</div>
+                    <div class="result-label">日出</div>
+                    <div class="result-time" id="sunriseTime">--:--</div>
+                </div>
+                <div class="result-card noon">
+                    <div class="result-icon">☀️</div>
+                    <div class="result-label">正午</div>
+                    <div class="result-time" id="noonTime">--:--</div>
+                </div>
+                <div class="result-card sunset">
+                    <div class="result-icon">🌇</div>
+                    <div class="result-label">日落</div>
+                    <div class="result-time" id="sunsetTime">--:--</div>
+                </div>
+            </div>
+
+            <div class="visual-wrap">
+                <canvas id="dayNightCanvas" width="600" height="320"></canvas>
+                <div class="legend">
+                    <div class="legend-item"><span class="legend-dot day"></span>白昼</div>
+                    <div class="legend-item"><span class="legend-dot night"></span>夜晚</div>
+                </div>
+                <div class="duration-info">
+                    <div class="label">白昼时长</div>
+                    <div class="value" id="dayDuration">-- 小时 -- 分钟</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card hidden" id="weekCard">
+            <div class="card-title">📅 前后 7 天</div>
+            <table id="weekTable">
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>星期</th>
+                        <th>🌅 日出</th>
+                        <th>☀️ 正午</th>
+                        <th>🌇 日落</th>
+                        <th>白昼时长</th>
+                    </tr>
+                </thead>
+                <tbody id="weekBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const DEG = Math.PI / 180;
+        const RAD = 180 / Math.PI;
+
+        function toJulian(date) {
+            return date.getTime() / 86400000 + 2440587.5;
+        }
+
+        function fromJulian(jd) {
+            return new Date((jd - 2440587.5) * 86400000);
+        }
+
+        function pad(n) {
+            return String(Math.floor(n)).padStart(2, '0');
+        }
+
+        function normalizeHours(rawHours) {
+            return ((rawHours % 24) + 24) % 24;
+        }
+
+        function fmtTime(hours) {
+            if (!isFinite(hours)) return '--:--';
+            const h = normalizeHours(hours);
+            const hh = Math.floor(h);
+            const m = Math.round((h - hh) * 60);
+            return pad(hh) + ':' + pad(m);
+        }
+
+        function fmtDuration(hours) {
+            if (!isFinite(hours)) return '-- 小时 -- 分钟';
+            const h = Math.floor(hours);
+            const m = Math.round((hours - h) * 60);
+            return h + ' 小时 ' + pad(m) + ' 分钟';
+        }
+
+        function calcSunTimes(date, lat, lon) {
+            const y = date.getUTCFullYear();
+            const m = date.getUTCMonth() + 1;
+            const d = date.getUTCDate();
+            const jd = Math.floor(toJulian(new Date(Date.UTC(y, m - 1, d, 12, 0, 0))));
+
+            const n = jd - 2451545.0 + 0.0008;
+            const Jstar = n - lon / 360;
+            const M = (357.5291 + 0.98560028 * Jstar) % 360;
+            const Mrad = M * DEG;
+            const C = 1.9148 * Math.sin(Mrad) + 0.0200 * Math.sin(2 * Mrad) + 0.0003 * Math.sin(3 * Mrad);
+            const lambda = (M + C + 180 + 102.9372) % 360;
+            const lambdaRad = lambda * DEG;
+            const Jtransit = 2451545.0 + Jstar + 0.0053 * Math.sin(Mrad) - 0.0069 * Math.sin(2 * lambdaRad);
+            const delta = Math.asin(Math.sin(lambdaRad) * Math.sin(23.44 * DEG));
+            const latRad = lat * DEG;
+            const cosH = (Math.sin(-0.833 * DEG) - Math.sin(latRad) * Math.sin(delta)) / (Math.cos(latRad) * Math.cos(delta));
+
+            let sunrise, sunset, noon;
+            if (cosH > 1) {
+                sunrise = Infinity;
+                sunset = Infinity;
+                noon = ((Jtransit - Math.floor(Jtransit)) * 24) + (-date.getTimezoneOffset() / 60);
+                noon = normalizeHours(noon);
+            } else if (cosH < -1) {
+                sunrise = -Infinity;
+                sunset = -Infinity;
+                noon = ((Jtransit - Math.floor(Jtransit)) * 24) + (-date.getTimezoneOffset() / 60);
+                noon = normalizeHours(noon);
+            } else {
+                const H = Math.acos(cosH) * RAD;
+                const Jset = 2451545.0 + (Jstar + H / 360) + 0.0053 * Math.sin(Mrad) - 0.0069 * Math.sin(2 * lambdaRad);
+                const Jrise = Jtransit - (Jset - Jtransit);
+                const tzOffset = -date.getTimezoneOffset() / 60;
+                const rawSunrise = ((Jrise - Math.floor(Jrise)) * 24) + tzOffset;
+                const rawSunset = ((Jset - Math.floor(Jset)) * 24) + tzOffset;
+                const rawNoon = ((Jtransit - Math.floor(Jtransit)) * 24) + tzOffset;
+                sunrise = normalizeHours(rawSunrise);
+                sunset = normalizeHours(rawSunset);
+                noon = normalizeHours(rawNoon);
+            }
+
+            return { sunrise, sunset, noon };
+        }
+
+        function showAlert(msg, type) {
+            const box = document.getElementById('alertBox');
+            if (!msg) { box.innerHTML = ''; return; }
+            box.innerHTML = '<div class="alert alert-' + type + '">' + msg + '</div>';
+        }
+
+        function getInputs() {
+            const lat = parseFloat(document.getElementById('latitude').value);
+            const lon = parseFloat(document.getElementById('longitude').value);
+            const dateStr = document.getElementById('date').value;
+            if (!dateStr) return null;
+            const parts = dateStr.split('-');
+            const date = new Date(+parts[0], +parts[1] - 1, +parts[2], 12, 0, 0);
+            return { lat, lon, date };
+        }
+
+        function drawArcVisual(sunrise, sunset, effectiveSunset) {
+            const canvas = document.getElementById('dayNightCanvas');
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            const cx = w / 2;
+            const cy = h * 0.82;
+            const r = Math.min(w, h) * 0.62;
+
+            ctx.lineWidth = 28;
+            ctx.lineCap = 'round';
+
+            const dayRatio = isFinite(sunrise) && isFinite(sunset) && effectiveSunset > sunrise
+                ? (effectiveSunset - sunrise) / 24 : (sunrise === -Infinity ? 1 : 0);
+            const nightRatio = 1 - dayRatio;
+
+            const startAngle = Math.PI;
+            const endAngle = 2 * Math.PI;
+
+            const dayEndAngle = startAngle + (endAngle - startAngle) * Math.min(dayRatio, 1);
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, startAngle, endAngle);
+            ctx.strokeStyle = '#0d1b3d';
+            ctx.stroke();
+
+            if (dayRatio > 0 && dayRatio < 1) {
+                const grad = ctx.createLinearGradient(cx - r, 0, cx + r, 0);
+                grad.addColorStop(0, '#ffb347');
+                grad.addColorStop(0.5, '#fdb813');
+                grad.addColorStop(1, '#ff7e5f');
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, startAngle, dayEndAngle);
+                ctx.strokeStyle = grad;
+                ctx.stroke();
+            } else if (dayRatio === 1) {
+                const grad = ctx.createLinearGradient(cx - r, 0, cx + r, 0);
+                grad.addColorStop(0, '#ffb347');
+                grad.addColorStop(0.5, '#fdb813');
+                grad.addColorStop(1, '#ff7e5f');
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, startAngle, endAngle);
+                ctx.strokeStyle = grad;
+                ctx.stroke();
+            }
+
+            ctx.font = '14px "Noto Sans SC", sans-serif';
+            ctx.fillStyle = '#555';
+            ctx.textAlign = 'center';
+            ctx.fillText('00:00', cx - r, cy + 30);
+            ctx.fillText('12:00', cx, cy - r - 16);
+            ctx.fillText('24:00', cx + r, cy + 30);
+
+            if (isFinite(sunrise)) {
+                const a = startAngle + (sunrise / 24) * Math.PI;
+                const x = cx + r * Math.cos(a);
+                const y = cy + r * Math.sin(a);
+                ctx.beginPath();
+                ctx.arc(x, y, 8, 0, Math.PI * 2);
+                ctx.fillStyle = '#fdb813';
+                ctx.fill();
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.lineWidth = 28;
+                ctx.lineCap = 'round';
+                ctx.fillStyle = '#d97706';
+                ctx.font = 'bold 13px "Noto Sans SC", sans-serif';
+                ctx.fillText('🌅 ' + fmtTime(sunrise), x, y - 14);
+            }
+
+            if (isFinite(sunset)) {
+                const a = startAngle + (sunset / 24) * Math.PI;
+                const x = cx + r * Math.cos(a);
+                const y = cy + r * Math.sin(a);
+                ctx.beginPath();
+                ctx.arc(x, y, 8, 0, Math.PI * 2);
+                ctx.fillStyle = '#5e60ce';
+                ctx.fill();
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.lineWidth = 28;
+                ctx.lineCap = 'round';
+                ctx.fillStyle = '#3a0ca3';
+                ctx.font = 'bold 13px "Noto Sans SC", sans-serif';
+                ctx.fillText('🌇 ' + fmtTime(sunset), x, y - 14);
+            }
+
+            ctx.fillStyle = '#333';
+            ctx.font = '13px "Noto Sans SC", sans-serif';
+            const dayLabel = (dayRatio * 24).toFixed(1) + 'h';
+            const nightLabel = (nightRatio * 24).toFixed(1) + 'h';
+            if (dayRatio > 0.1) {
+                const midAngle = startAngle + (dayEndAngle - startAngle) / 2;
+                ctx.fillStyle = '#b45309';
+                ctx.fillText('白天 ' + dayLabel,
+                    cx + (r - 50) * Math.cos(midAngle),
+                    cy + (r - 50) * Math.sin(midAngle) + 4);
+            }
+            if (nightRatio > 0.1) {
+                const midAngle2 = dayEndAngle + (endAngle - dayEndAngle) / 2;
+                ctx.fillStyle = '#1e3a8a';
+                ctx.fillText('夜晚 ' + nightLabel,
+                    cx + (r - 50) * Math.cos(midAngle2),
+                    cy + (r - 50) * Math.sin(midAngle2) + 4);
+            }
+        }
+
+        function calcAndRender() {
+            const inp = getInputs();
+            if (!inp) { showAlert('请选择日期', 'error'); return; }
+            if (isNaN(inp.lat) || isNaN(inp.lon)) { showAlert('请输入有效的经纬度', 'error'); return; }
+            if (inp.lat < -90 || inp.lat > 90) { showAlert('纬度应在 -90 到 90 之间', 'error'); return; }
+            if (inp.lon < -180 || inp.lon > 180) { showAlert('经度应在 -180 到 180 之间', 'error'); return; }
+            showAlert('', 'info');
+
+            const { sunrise, sunset, noon } = calcSunTimes(inp.date, inp.lat, inp.lon);
+
+            document.getElementById('sunriseTime').textContent = fmtTime(sunrise);
+            document.getElementById('sunsetTime').textContent = fmtTime(sunset);
+            document.getElementById('noonTime').textContent = fmtTime(noon);
+
+            let effectiveSunset = sunset;
+            if (isFinite(sunrise) && isFinite(sunset) && sunset < sunrise) {
+                effectiveSunset = sunset + 24;
+            }
+            if (isFinite(sunrise) && isFinite(sunset) && effectiveSunset > sunrise) {
+                document.getElementById('dayDuration').textContent = fmtDuration(effectiveSunset - sunrise);
+            } else if (sunrise === -Infinity) {
+                document.getElementById('dayDuration').textContent = '极昼 · 24 小时';
+            } else if (sunrise === Infinity) {
+                document.getElementById('dayDuration').textContent = '极夜 · 0 小时';
+            } else {
+                document.getElementById('dayDuration').textContent = '--';
+            }
+
+            drawArcVisual(sunrise, sunset, effectiveSunset);
+            document.getElementById('resultCard').classList.remove('hidden');
+        }
+
+        function renderWeek() {
+            const inp = getInputs();
+            if (!inp) return;
+            const body = document.getElementById('weekBody');
+            body.innerHTML = '';
+            const weekNames = ['日', '一', '二', '三', '四', '五', '六'];
+            const todayStr = inp.date.toDateString();
+            for (let i = -7; i <= 7; i++) {
+                const d = new Date(inp.date);
+                d.setDate(d.getDate() + i);
+                const r = calcSunTimes(d, inp.lat, inp.lon);
+                const tr = document.createElement('tr');
+                if (d.toDateString() === todayStr) tr.classList.add('today');
+                const yyyy = d.getFullYear();
+                const mm = pad(d.getMonth() + 1);
+                const dd = pad(d.getDate());
+                let dur;
+                let effectiveSunset = r.sunset;
+                if (isFinite(r.sunrise) && isFinite(r.sunset) && r.sunset < r.sunrise) {
+                    effectiveSunset = r.sunset + 24;
+                }
+                if (isFinite(r.sunrise) && isFinite(r.sunset) && effectiveSunset > r.sunrise) {
+                    dur = fmtDuration(effectiveSunset - r.sunrise);
+                } else if (r.sunrise === -Infinity) {
+                    dur = '极昼';
+                } else if (r.sunrise === Infinity) {
+                    dur = '极夜';
+                } else {
+                    dur = '--';
+                }
+                tr.innerHTML = '<td>' + yyyy + '-' + mm + '-' + dd + '</td>' +
+                    '<td>周' + weekNames[d.getDay()] + '</td>' +
+                    '<td>' + fmtTime(r.sunrise) + '</td>' +
+                    '<td>' + fmtTime(r.noon) + '</td>' +
+                    '<td>' + fmtTime(r.sunset) + '</td>' +
+                    '<td>' + dur + '</td>';
+                body.appendChild(tr);
+            }
+            document.getElementById('weekCard').classList.remove('hidden');
+        }
+
+        function useGeolocation() {
+            if (!navigator.geolocation) {
+                showAlert('当前浏览器不支持地理定位', 'error');
+                return;
+            }
+            showAlert('正在获取您的位置…', 'info');
+            navigator.geolocation.getCurrentPosition(
+                function (pos) {
+                    var lat = pos.coords.latitude;
+                    var lng = pos.coords.longitude;
+                    document.getElementById('latitude').value = lat.toFixed(6);
+                    document.getElementById('longitude').value = lng.toFixed(6);
+                    showAlert('已获取位置 (' + lat.toFixed(4) + ', ' + lng.toFixed(4) + ')', 'info');
+                    calcAndRender();
+                    if (!document.getElementById('weekCard').classList.contains('hidden')) {
+                        renderWeek();
+                    }
+                },
+                function (err) { showAlert('获取位置失败：' + err.message, 'error'); }
+            );
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = pad(today.getMonth() + 1);
+            const dd = pad(today.getDate());
+            document.getElementById('date').value = yyyy + '-' + mm + '-' + dd;
+
+            document.getElementById('calcBtn').addEventListener('click', calcAndRender);
+            document.getElementById('geoBtn').addEventListener('click', useGeolocation);
+            document.getElementById('weekBtn').addEventListener('click', () => {
+                calcAndRender();
+                renderWeek();
+            });
+
+            calcAndRender();
+        });
+    </script>
+</body>
+</html>
